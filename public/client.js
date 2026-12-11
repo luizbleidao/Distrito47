@@ -1,0 +1,205 @@
+const $ = (id) => document.getElementById(id);
+const money = new Intl.NumberFormat('pt-BR',{ style:'currency', currency:'BRL', maximumFractionDigits:0 });
+let data;
+let busy = false;
+let refreshing = false;
+let revision = 0;
+
+async function api(path, input) {
+  const response = await fetch('/api/' + path,input === undefined ? {} : {
+    method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(input)
+  });
+  const result = await response.json();
+  if (!response.ok) throw Object.assign(new Error(result.error),{ status:response.status });
+  return result;
+}
+
+function note(element, message, error = false) {
+  element.textContent = message;
+  element.dataset.error = error;
+}
+
+function button(label, disabled, onClick) {
+  const control = document.createElement('button');
+  control.className = 'action';
+  control.textContent = label;
+  control.disabled = disabled;
+  control.addEventListener('click',onClick);
+  return control;
+}
+
+function card(icon, title, description, details, control) {
+  const row = document.createElement('article');
+  row.className = 'mission';
+  const mark = document.createElement('span');
+  mark.className = 'icon';
+  mark.setAttribute('aria-hidden','true');
+  mark.textContent = icon;
+  const body = document.createElement('div');
+  const heading = document.createElement('h3');
+  heading.textContent = title;
+  const paragraph = document.createElement('p');
+  paragraph.textContent = description;
+  const metadata = document.createElement('span');
+  metadata.className = 'mono muted';
+  metadata.textContent = details;
+  body.append(heading,paragraph,metadata);
+  row.append(mark,body,control);
+  return row;
+}
+
+function rank(list, member = false) {
+  if (!list.length) {
+    const empty = document.createElement('li');
+    empty.textContent = 'Nenhuma gangue criada.';
+    return [empty];
+  }
+  return list.map((entry,index) => {
+    const row = document.createElement('li');
+    const label = document.createElement('span');
+    label.className = 'rank-name';
+    label.textContent = `${index + 1}. ${entry.name}${member ? ` · ${entry.members} integrante(s)` : ''}`;
+    const points = document.createElement('span');
+    points.className = 'mono';
+    points.textContent = entry.score;
+    row.append(label,points);
+    if (member && !data.gang) row.append(button('Entrar',false,() => action('joinGang',{id:entry.id})));
+    if (entry.id === (member ? data.gang?.id : data.id)) row.className = 'gold';
+    return row;
+  });
+}
+
+function display(next) {
+  data = next;
+  $('auth').hidden = Boolean(data);
+  $('dashboard').hidden = !data;
+  $('logout').hidden = !data;
+  if (!data) return;
+  const {state, climate, name, level, now, gang} = data;
+  const penalty = state.until > now;
+  $('climate').textContent = `${climate.name} · Limite de ${climate.capacity} EN · ${climate.cost ? `+${climate.cost} EN por corre` : 'Custo normal nos corres'} · Próximo clima à meia-noite UTC`;
+  $('energy').textContent = `${state.energy}/${climate.capacity}`;
+  $('energy-bar').style.width = `${100 * state.energy / climate.capacity}%`;
+  $('recovery').textContent = state.energy === climate.capacity ? 'Energia cheia' : `+1 a cada ${climate.tick / 1000}s`;
+  $('cash').textContent = money.format(state.cash);
+  $('level').textContent = level;
+  $('xp').textContent = `${state.xp % 100}/100 XP`;
+  $('score').textContent = state.score;
+  $('player').textContent = name;
+  $('restriction').hidden = !penalty;
+  $('restriction').textContent = penalty ? `${state.penalty} · faltam ${Math.ceil((state.until - now) / 1000)}s` : '';
+  const missionRows = data.missions.map((mission) => {
+    const blocked = penalty ? 'Aguarde' : level < mission.level ? `Nível ${mission.level}` : mission.gang && !gang ? 'Requer gangue' : mission.energy > state.energy ? 'Sem energia' : '';
+    const risk = mission.jail ? `${mission.jail}% prisão` : mission.overdose ? `${mission.overdose}% overdose` : 'Sem penalidade';
+    const success = Math.round(mission.chance * (100 - (mission.jail || mission.overdose || 0)) / 100);
+    return card('↗',mission.name,`${risk} · ${success}% de êxito total`,`${mission.energy} EN · ${money.format(mission.cash)} · ${mission.score} influência`,
+      button(blocked || 'Jogar',Boolean(blocked),() => action('mission',{id:mission.id})));
+  });
+  $('missions').replaceChildren(...missionRows);
+  $('shop').replaceChildren(...data.items.map((item) => {
+    const owned = state.inventory.includes(item.id);
+    return card('◇',item.name,item.description,`${item.type} · ${money.format(item.cost)}`,
+      button(owned ? 'Comprado' : 'Comprar',owned || state.cash < item.cost,() => action('buy',{id:item.id})));
+  }));
+  const rest = Math.max(0,Math.ceil((state.nextRest - now) / 1000));
+  $('rest-details').textContent = `Refeição: +30 EN. Descanso: +${state.inventory.includes('home') ? 40 : 20} EN a cada 3 min.` + (rest ? ` Disponível em ${rest}s.` : '');
+  document.querySelector('[data-action=rest]').disabled = penalty || rest > 0 || state.energy >= climate.capacity;
+  document.querySelector('[data-action=meal]').disabled = penalty || state.cash < 45 || state.energy >= climate.capacity;
+  $('daily-details').textContent = state.claimed ? 'Prêmio resgatado. Um novo desafio começa à meia-noite UTC.' : `${Math.min(state.wins,3)}/3 corres bem-sucedidos · R$ 90 e 10 de influência.`;
+  document.querySelector('[data-action=daily]').disabled = state.claimed || state.wins < 3;
+  $('membership').textContent = gang ? 'Sua gangue · ' + gang.name : 'Crie uma gangue ou entre em uma existente. O ranking soma a influência dos integrantes.';
+  $('create-gang').hidden = Boolean(gang);
+  $('create-gang').querySelector('button').disabled = state.cash < 120;
+  document.querySelector('[data-action=leaveGang]').hidden = !gang;
+  $('gangs').replaceChildren(...rank(data.gangs,true));
+  $('board').replaceChildren(...rank(data.board));
+  $('feed').replaceChildren(...(state.feed.length ? state.feed : ['Escolha um corre para começar.']).map((entry) => {
+    const item = document.createElement('li');
+    item.textContent = entry;
+    return item;
+  }));
+}
+
+async function action(type, extras = {}) {
+  if (busy) return;
+  busy = true;
+  revision++;
+  try {
+    const next = await api('action',{action:type,...extras});
+    display(next);
+    note($('feedback'),next.message);
+  } catch (error) {
+    if (error.status === 401) display(null);
+    note(data ? $('feedback') : $('auth-feedback'),error.message,true);
+  } finally {
+    busy = false;
+  }
+}
+
+$('account').addEventListener('submit',async (event) => {
+  event.preventDefault();
+  if (busy) return;
+  busy = true;
+  revision++;
+  const fields = new FormData(event.currentTarget);
+  try {
+    display(await api(event.submitter?.value || 'login',Object.fromEntries(fields)));
+    $('account').reset();
+    note($('auth-feedback'),'');
+  } catch (error) {
+    note($('auth-feedback'),error.message,true);
+  } finally {
+    busy = false;
+  }
+});
+$('create-gang').addEventListener('submit',(event) => {
+  event.preventDefault();
+  action('createGang',{name:new FormData(event.currentTarget).get('name')});
+});
+document.querySelectorAll('[data-action]').forEach((control) => {
+  control.addEventListener('click',() => action(control.dataset.action));
+});
+$('logout').addEventListener('click',async () => {
+  if (busy) return;
+  busy = true;
+  revision++;
+  try {
+    await api('logout',{});
+    display(null);
+    note($('feedback'),'');
+  } catch (error) {
+    note($('feedback'),error.message,true);
+  } finally {
+    busy = false;
+  }
+});
+
+async function refresh() {
+  if (busy || refreshing) return;
+  refreshing = true;
+  const currentRevision = revision;
+  try {
+    const next = await api('state');
+    if (!busy && currentRevision === revision) display(next);
+  } catch (error) {
+    if (busy || currentRevision !== revision) return;
+    if (error.status === 401 && data) {
+      display(null);
+      note($('auth-feedback'),'Sessão encerrada. Entre novamente.',true);
+    } else if (error.status !== 401) {
+      note(data ? $('feedback') : $('auth-feedback'),'Conexão indisponível. Tente novamente.',true);
+    }
+  } finally {
+    refreshing = false;
+  }
+}
+$('account').querySelectorAll('button').forEach((control) => { control.disabled = false; });
+if (new URLSearchParams(location.search).get('login') === 'google-error') {
+  note($('auth-feedback'),'Não foi possível entrar com Google. Tente novamente.',true);
+  history.replaceState(null,'','/');
+}
+api('config').then(({google}) => { $('google-login').hidden = !google; }).catch(() => {});
+refresh();
+setInterval(() => {
+  if (data && !document.hidden && !document.activeElement?.matches('#missions button, #shop button, #gangs button')) refresh();
+},5000);

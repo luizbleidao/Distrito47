@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Distrito 47</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#101213;--panel:#181b1d;--edge:#303537;--fg:#f3eee5;--muted:#a6a9a5;--gold:#ffb458;--green:#9ae4ba;--mono:"IBM Plex Mono",monospace;--display:"Barlow Condensed","Arial Narrow",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px Inter,system-ui,sans-serif}button{font:inherit;cursor:pointer}button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}button:disabled{cursor:default;opacity:.55}header{border-bottom:1px solid var(--edge);background:#141617}.top,main{max-width:1180px;margin:auto;padding-inline:26px}.top{height:64px;display:flex;align-items:center;justify-content:space-between}.brand{font:800 26px var(--display);letter-spacing:.08em}.brand b{color:var(--gold)}.mono{font:500 12px var(--mono);letter-spacing:.04em}.muted{color:var(--muted)}.green{color:var(--green)}.gold{color:var(--gold)}.hero{margin-top:26px;min-height:275px;display:flex;flex-direction:column;justify-content:center;padding:32px 40px;border:1px solid var(--edge);border-radius:12px;background:linear-gradient(90deg,#101718 2%,#101718e8 26%,#10171830 87%),url(hero.webp) center 55%/cover,#273a3e}.hero p{max-width:340px;line-height:1.55;margin:8px 0 0}.hero h1{font:800 clamp(56px,10vw,96px)/.88 var(--display);margin:12px 0 5px;text-transform:uppercase;letter-spacing:-.01em}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:17px 0 25px}.stat,.panel,.mission{background:var(--panel);border:1px solid var(--edge);border-radius:9px}.stat{padding:15px 17px;min-height:90px}.stat strong{display:block;font:700 30px/1 var(--display);margin:6px 0}.bar{height:4px;background:#363a3b;border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold);transition:width .2s}.layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(265px,1fr);gap:24px}.section-title{font:700 31px/1 var(--display);margin:0 0 13px}.missions{display:grid;gap:9px}.mission{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:14px;padding:14px}.icon{display:grid;place-items:center;border:1px solid #63503b;background:#312821;color:var(--gold);height:40px;border-radius:7px;font:600 20px var(--mono)}h3{font-size:15px;margin:0 0 4px}.mission p{margin:0 0 6px;color:var(--muted);line-height:1.4}.action{border:1px solid #765c3e;border-radius:6px;background:#33291e;color:var(--gold);padding:9px 12px;font-weight:700}.action:hover:not(:disabled){background:var(--gold);color:#191410}.panel{padding:16px;margin-bottom:16px}.panel .section-title{font-size:26px}.ranking,.feed{list-style:none;padding:0;margin:0}.ranking li,.feed li{padding:9px 0;border-top:1px solid var(--edge)}.ranking li{display:flex;justify-content:space-between;gap:8px}.feed li{color:var(--muted);line-height:1.45}.feedback{min-height:29px;margin:9px 0;color:var(--green);line-height:1.45}.footer{padding:12px 0 24px;color:var(--muted)}@media(max-width:740px){.layout{grid-template-columns:1fr;gap:12px}.stats{grid-template-columns:repeat(2,1fr)}.top,main{padding-inline:14px}.hero{padding:26px;min-height:225px}.mission{grid-template-columns:minmax(0,1fr) auto}.icon{display:none}.mission p{font-size:13px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="top"><span class="brand">DISTRITO <b>47</b></span><span class="mono muted">ESTRATÉGIA URBANA · SOLO</span></div></header>
+<main>
+<section class="hero" aria-labelledby="title">
+<span class="mono gold">PORTO CINZA / TURNO DA NOITE</span>
+<h1 id="title">Distrito 47</h1>
+<p>Faça seus corres, fortaleça a Linha Norte e leve sua equipe ao topo do distrito.</p>
+</section>
+<section class="stats" aria-label="Status do personagem">
+<div class="stat"><span class="mono muted">ENERGIA</span><strong id="energy"></strong><div class="bar" aria-hidden="true"><i id="energy-bar"></i></div><span class="mono muted" id="recovery"></span></div>
+<div class="stat"><span class="mono muted">CARTEIRA</span><strong id="cash" class="green"></strong></div>
+<div class="stat"><span class="mono muted">NÍVEL</span><strong id="level"></strong><div class="bar" aria-hidden="true"><i id="xp-bar"></i></div><span class="mono muted" id="xp"></span></div>
+<div class="stat"><span class="mono muted">INFLUÊNCIA</span><strong id="influence" class="gold"></strong><span class="mono muted">LINHA NORTE</span></div>
+</section>
+<div class="layout">
+<section aria-labelledby="missions-title"><h2 class="section-title" id="missions-title">Corres da noite</h2><div id="missions" class="missions"></div><p class="feedback" id="feedback" role="status"></p></section>
+<aside aria-label="Equipe e atividade">
+<section class="panel"><h2 class="section-title">Ponto de apoio</h2><p class="muted">Recupere até 25 de energia por R$ 50.</p><button id="rest" class="action">Comprar refeição</button></section>
+<section class="panel"><h2 class="section-title">Ranking das equipes</h2><ol id="ranking" class="ranking"></ol></section>
+<section class="panel"><h2 class="section-title">Últimos movimentos</h2><ul id="feed" class="feed"></ul></section>
+</aside>
+</div>
+<footer class="footer mono" id="save-status">Progresso salvo neste navegador.</footer>
+</main>
+<script type="module">
+const CAPACITY = 100;
+const REGEN_MS = 15_000;
+const MEAL_COST = 50;
+const MEAL_ENERGY = 25;
+const SAVE_KEY = 'district47-v1';
+const missions = [
+  { name: 'Coletar recicláveis', icon: '↻', description: 'Leve latas e papelão ao depósito do cais.', cost: 10, cash: 24, xp: 16, influence: 2, level: 1, chance: 100 },
+  { name: 'Entrega no Mercado Velho', icon: '→', description: 'Entregue um pacote antes do fim do turno.', cost: 20, cash: 60, xp: 30, influence: 5, level: 1, chance: 85 },
+  { name: 'Aposta no galpão', icon: '◇', description: 'Encare a mesa de dados por uma recompensa maior.', cost: 30, cash: 120, xp: 50, influence: 9, level: 2, chance: 65 },
+  { name: 'Disputa pelo cais', icon: '⚑', description: 'Represente a Linha Norte no torneio do distrito.', cost: 40, cash: 180, xp: 70, influence: 22, level: 3, chance: 75 },
+];
+const rivals = [['Pátio 12', 72], ['Maré de Ferro', 43], ['Vila Alta', 18]];
+const money = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
+const byId = (id) => document.getElementById(id);
+const freshState = () => ({ energy: CAPACITY, cash: 25, xp: 0, influence: 0, updated: Date.now(), feed: [] });
+let saveAvailable = true;
+
+function restore() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(SAVE_KEY));
+    const integers = ['energy', 'cash', 'xp', 'influence', 'updated'];
+    if (saved && integers.every((key) => Number.isSafeInteger(saved[key]) && saved[key] >= 0)
+      && saved.energy <= CAPACITY && saved.updated <= Date.now()
+      && Array.isArray(saved.feed) && saved.feed.length <= 5 && saved.feed.every((entry) => typeof entry === 'string')) {
+      return saved;
+    }
+  } catch {
+    saveAvailable = false;
+  }
+  return freshState();
+}
+
+const state = restore();
+const level = () => 1 + Math.floor(state.xp / 100);
+
+function save() {
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+    saveAvailable = true;
+  } catch {
+    saveAvailable = false;
+  }
+}
+
+function regenerate(now) {
+  if (state.energy === CAPACITY) return;
+  const gained = Math.max(0, Math.floor((now - state.updated) / REGEN_MS));
+  if (!gained) return;
+  state.energy = Math.min(CAPACITY, state.energy + gained);
+  state.updated = state.energy === CAPACITY ? now : state.updated + gained * REGEN_MS;
+  save();
+}
+
+function play(mission) {
+  const now = Date.now();
+  regenerate(now);
+  if (level() < mission.level || state.energy < mission.cost) return;
+  const previousLevel = level();
+  if (state.energy === CAPACITY) state.updated = now;
+  state.energy -= mission.cost;
+  const success = Math.random() * 100 < mission.chance;
+  const xp = success ? mission.xp : Math.floor(mission.xp / 3);
+  state.xp += xp;
+  if (success) {
+    state.cash += mission.cash;
+    state.influence += mission.influence;
+  }
+  const result = success
+    ? `Concluído · +${money.format(mission.cash)}, +${xp} XP e +${mission.influence} influência.`
+    : `A missão falhou. Você ganhou ${xp} XP pela tentativa.`;
+  const promotion = level() > previousLevel ? ` Você chegou ao nível ${level()}!` : '';
+  const message = `${mission.name} · ${result}${promotion}`;
+  state.feed = [message, ...state.feed].slice(0, 5);
+  save();
+  render();
+  byId('feedback').textContent = message;
+}
+
+const buttons = missions.map((mission) => {
+  const card = document.createElement('article');
+  card.className = 'mission';
+  // The map only interpolates immutable, local mission definitions.
+  card.innerHTML = `<span class="icon" aria-hidden="true">${mission.icon}</span>
+    <div><h3>${mission.name}</h3><p>${mission.description}</p><span class="mono muted">${mission.cost} EN · ${money.format(mission.cash)} · ${mission.chance}% êxito</span></div>`;
+  const button = document.createElement('button');
+  button.className = 'action';
+  button.addEventListener('click', () => play(mission));
+  card.append(button);
+  byId('missions').append(card);
+  return button;
+});
+
+function renderStatus(now) {
+  byId('energy').textContent = `${state.energy}/${CAPACITY}`;
+  byId('energy-bar').style.width = `${state.energy}%`;
+  const wait = Math.max(0, Math.ceil((REGEN_MS - (now - state.updated)) / 1000));
+  byId('recovery').textContent = state.energy === CAPACITY ? 'Energia cheia' : `+1 em ${wait}s`;
+  byId('rest').disabled = state.cash < MEAL_COST || state.energy === CAPACITY;
+  byId('save-status').textContent = saveAvailable ? 'Progresso salvo neste navegador.' : 'Salvamento indisponível neste navegador.';
+  buttons.forEach((button, index) => {
+    const mission = missions[index];
+    const locked = level() < mission.level;
+    const tired = state.energy < mission.cost;
+    button.disabled = locked || tired;
+    button.textContent = locked ? `Nível ${mission.level}` : tired ? 'Sem energia' : 'Jogar';
+    button.setAttribute('aria-label', `${button.textContent} · ${mission.name}`);
+  });
+}
+
+function render() {
+  renderStatus(Date.now());
+  byId('cash').textContent = money.format(state.cash);
+  byId('level').textContent = level();
+  byId('xp').textContent = `${state.xp % 100}/100 XP`;
+  byId('xp-bar').style.width = `${state.xp % 100}%`;
+  byId('influence').textContent = state.influence;
+  const ranking = [...rivals, ['Linha Norte', state.influence]].sort((a, b) => b[1] - a[1]);
+  byId('ranking').replaceChildren(...ranking.map(([name, score], index) => {
+    const item = document.createElement('li');
+    const label = document.createElement('span');
+    const value = document.createElement('span');
+    label.textContent = `${index + 1}. ${name}`;
+    value.textContent = score;
+    value.className = 'mono';
+    if (name === 'Linha Norte') item.className = 'gold';
+    item.append(label, value);
+    return item;
+  }));
+  const feed = state.feed.length ? state.feed : ['Escolha um corre para começar.'];
+  byId('feed').replaceChildren(...feed.map((entry) => {
+    const item = document.createElement('li');
+    item.textContent = entry;
+    return item;
+  }));
+}
+
+byId('rest').addEventListener('click', () => {
+  const now = Date.now();
+  regenerate(now);
+  if (state.cash < MEAL_COST || state.energy === CAPACITY) return;
+  const gained = Math.min(MEAL_ENERGY, CAPACITY - state.energy);
+  state.cash -= MEAL_COST;
+  state.energy += gained;
+  if (state.energy === CAPACITY) state.updated = now;
+  const message = `Ponto de apoio · +${gained} de energia.`;
+  state.feed = [message, ...state.feed].slice(0, 5);
+  save();
+  render();
+  byId('feedback').textContent = message;
+});
+
+regenerate(Date.now());
+save();
+render();
+setInterval(() => {
+  const now = Date.now();
+  regenerate(now);
+  renderStatus(now);
+}, 1000);
+</script>
+</body>
+</html>
