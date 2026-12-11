@@ -2,7 +2,6 @@
   "framework": null,
   "outputDirectory": "public",
   "rewrites": [
-    { "source": "/solo", "destination": "/solo.html" },
     { "source": "/api/:operation", "destination": "/api/dispatch?operation=:operation" }
   ]
 }

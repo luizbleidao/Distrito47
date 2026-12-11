@@ -1,6 +1,6 @@
 # Distrito 47
 
-RPG urbano de navegador com contas, gangues e ranking compartilhado. A rota `/solo` abre o protótipo com progresso local.
+RPG urbano de navegador com contas, gangues e ranking compartilhado.
 
 ## Desenvolvimento
 

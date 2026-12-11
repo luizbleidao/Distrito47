@@ -4,7 +4,6 @@ import handler from './lib/handler.mjs';
 
 const files = new Map([
   ['/', ['text/html; charset=utf-8','index.html']],
-  ['/solo', ['text/html; charset=utf-8','solo.html']],
   ['/client.js', ['text/javascript; charset=utf-8','client.js']],
   ['/hero.webp', ['image/webp','hero.webp']],
 ]);
