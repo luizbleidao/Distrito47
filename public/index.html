@@ -25,7 +25,7 @@
 <h2 class="section-title" id="news-title">Notícias do distrito</h2>
 <article class="panel news-card">
 <h3>Treinos e companheiros chegaram ao cais</h3>
-<p>Agende um treino para melhorar seu personagem e adote um companheiro para ganhar um bônus nas ruas.</p>
+<p>Agende um treino de Resistência para aumentar sua energia máxima ou adote um companheiro. Corres perigosos agora podem causar ferimentos.</p>
 <div class="actions"><a href="/treinos">Ver treinos</a><a href="/pets">Conhecer os pets</a></div>
 </article>
 <article class="panel news-card">
@@ -60,6 +60,7 @@
 <p class="notice" id="climate"></p>
 <section class="stats" aria-label="Status do personagem">
 <div class="stat"><span class="mono muted">ENERGIA</span><strong id="energy"></strong><div class="bar"><i id="energy-bar"></i></div><span class="mono muted" id="recovery"></span></div>
+<div class="stat"><span class="mono muted">VIDA</span><strong id="health"></strong><div class="bar health-bar" aria-hidden="true"><i id="health-bar"></i></div><span class="mono muted" id="health-recovery"></span></div>
 <div class="stat"><span class="mono muted">CARTEIRA</span><strong id="cash" class="green"></strong></div>
 <div class="stat"><span class="mono muted">NÍVEL</span><strong id="level"></strong><div class="bar xp-bar" aria-hidden="true"><i id="xp-bar"></i></div><span class="mono muted" id="xp"></span></div>
 <div class="stat"><span class="mono muted">INFLUÊNCIA</span><strong id="score" class="gold"></strong><span class="mono muted" id="player"></span></div>
@@ -70,7 +71,7 @@
 <section id="corres" data-area="corres" hidden class="mission-section"><h2 class="section-title">Corres do distrito</h2><p class="mini muted">Corres abaixo do seu nível rendem menos XP. A recompensa exibida já considera seu nível e seus bônus.</p><p id="restriction" class="gold" hidden></p><div id="missions" class="missions"></div></section>
 <section class="shop" id="mercado" data-area="mercado" hidden><h2 class="section-title">Equipamentos e imóveis</h2><div id="shop"></div></section>
 
-<section class="panel" data-area="apoio" hidden><h2 class="section-title">Ponto de apoio</h2><p class="mini muted" id="rest-details"></p><div class="actions"><button class="action" data-action="meal">Refeição · R$ 45</button><button class="action" data-action="rest">Descansar</button></div></section>
+<section class="panel" data-area="apoio" hidden><h2 class="section-title">Ponto de apoio</h2><p class="mini muted" id="rest-details"></p><p class="mini muted" id="health-details"></p><div class="actions"><button class="action" data-action="meal">Refeição · R$ 45</button><button class="action" data-action="rest">Descansar</button><button class="action" data-action="heal">Primeiros socorros</button></div></section>
 <section class="panel" data-area="desafios" hidden><h2 class="section-title">Desafio diário</h2><p class="mini muted" id="daily-details"></p><button class="action" data-action="daily">Resgatar prêmio</button></section>
 <section class="panel" id="gangues" data-area="gangues" hidden><h2 class="section-title">Gangues</h2><p class="mini muted" id="membership"></p>
 <form class="gang-form" id="create-gang"><input class="field" name="name" aria-label="Nome da gangue" placeholder="Nome da gangue" required minlength="3" maxlength="24"><button class="action">Criar · R$ 120</button></form>

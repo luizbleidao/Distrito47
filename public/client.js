@@ -96,7 +96,10 @@ function display(next) {
   $('climate').textContent = `${climate.name} · Limite de ${climate.capacity} EN · ${climate.cost ? `+${climate.cost} EN por corre` : 'Custo normal nos corres'} · Próximo clima à meia-noite UTC`;
   $('energy').textContent = `${state.energy}/${climate.capacity}`;
   $('energy-bar').style.width = `${100 * state.energy / climate.capacity}%`;
-  $('recovery').textContent = state.energy === climate.capacity ? 'Energia cheia' : `+1 a cada ${climate.tick / 1000}s`;
+  $('recovery').textContent = state.energy === climate.capacity ? 'Energia cheia' : `+1 a cada minuto`;
+  $('health').textContent = `${state.health}/${climate.maxHealth}`;
+  $('health-bar').style.width = `${100 * state.health / climate.maxHealth}%`;
+  $('health-recovery').textContent = state.health === climate.maxHealth ? 'Vida cheia' : `+1 a cada ${climate.healthTick / 1000}s`;
   $('cash').textContent = money.format(state.cash);
   $('level').textContent = level;
   $('xp').textContent = `${progression.earned}/${progression.required} XP`;
@@ -128,10 +131,14 @@ function display(next) {
     $('restriction').hidden = !penalty;
     $('restriction').textContent = penalty ? `${state.penalty} · faltam ${Math.ceil((state.until - now) / 1000)}s` : '';
     const missionRows = data.missions.map((mission) => {
-      const blocked = penalty ? 'Aguarde' : level < mission.level ? `Nível ${mission.level}` : mission.gang && !gang ? 'Requer gangue' : mission.energy > state.energy ? 'Sem energia' : '';
-      const risk = mission.jail ? `${mission.jail}% prisão` : mission.overdose ? `${mission.overdose}% overdose` : 'Sem penalidade';
-      const success = Math.round(mission.chance * (100 - (mission.jail || mission.overdose || 0)) / 100);
-      return card(({drive:'↯',stealth:'◈',fight:'✦',trade:'≋'})[mission.kind],mission.name,`${risk} · ${success}% de êxito total`,`${mission.energy} EN · ${money.format(mission.cash)} · ${mission.xp} XP · ${mission.score} INF`,
+      const blocked = penalty ? 'Aguarde' : level < mission.level ? `Nível ${mission.level}`
+        : mission.gang && !gang ? 'Requer gangue' : mission.risks.length && state.health < data.minRiskHealth
+          ? 'Vida baixa' : mission.energy > state.energy ? 'Sem energia' : '';
+      const risk = mission.risks.map((entry) =>
+        `${entry.chance}% ${entry.label}${entry.damage ? ` (−${entry.damage} PV)` : ''}`).join(' · ');
+      const riskTotal = mission.risks.reduce((total,entry) => total + entry.chance,0);
+      const success = Math.round(mission.chance * (100 - riskTotal) / 100);
+      return card(({drive:'↯',stealth:'◈',fight:'✦',trade:'≋'})[mission.kind],mission.name,`${success}% de êxito${risk ? ` · ${risk}` : ''}`,`${mission.energy} EN · ${money.format(mission.cash)} · ${mission.xp} XP · ${mission.score} INF`,
         button(blocked || 'Jogar',Boolean(blocked),() => action('mission',{id:mission.id})));
     });
     $('missions').replaceChildren(...missionRows);
@@ -147,6 +154,8 @@ function display(next) {
     const rest = Math.max(0,Math.ceil((state.nextRest - now) / 1000));
     $('rest-details').textContent = `Refeição: +30 EN. Descanso: +${state.inventory.includes('home') ? 40 : 20} EN a cada 3 min.` + (rest ? ` Disponível em ${rest}s.` : '');
     document.querySelector('[data-action=rest]').disabled = penalty || rest > 0 || state.energy >= climate.capacity;
+    $('health-details').textContent = `Primeiros socorros recuperam até ${data.medkit.health} de vida por ${money.format(data.medkit.cash)}. Corres perigosos exigem pelo menos ${data.minRiskHealth} de vida.`;
+    document.querySelector('[data-action=heal]').disabled = state.health >= climate.maxHealth || state.cash < data.medkit.cash;
     document.querySelector('[data-action=meal]').disabled = penalty || state.cash < 45 || state.energy >= climate.capacity;
   }
   if (route === 'desafios') {

@@ -143,3 +143,7 @@ h3 { margin: 0 0 2px; font-size: 14px; }
   .home-layout .auth { grid-row: 1; }
 }
 .home-layout:has(.auth[hidden]) { grid-template-columns: minmax(0, 1fr); }
+.health-bar i { background: #d18072; }
+@media (min-width: 731px) {
+  .stats { grid-template-columns: repeat(5,minmax(0,1fr)); }
+}
