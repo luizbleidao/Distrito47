@@ -12,7 +12,7 @@
 <header><div class="top"><a class="brand" href="/"><span class="brand-mark">D<span>47</span></span> DISTRITO <b>47</b></a><div class="top-right"><button class="action" id="logout" hidden>Sair</button></div></div></header>
 <main>
 <nav class="district-nav" aria-label="Áreas do distrito">
-<a href="/">Notícias</a><a href="/corres">Corres</a><a href="/perfil">Perfil</a><a href="/mercado">Mercado</a><a href="/gangues">Gangues</a><a href="/ranking">Ranking</a><a href="/apoio">Ponto de apoio</a><a href="/desafios">Desafios</a><a href="/atividade">Atividade</a>
+<a href="/">Notícias</a><a href="/corres">Corres</a><a href="/perfil">Perfil</a><a href="/mercado">Mercado</a><a href="/gangues">Gangues</a><a href="/ranking">Ranking</a><a href="/apoio">Ponto de apoio</a><a href="/desafios">Desafios</a><a href="/atividade">Atividade</a><a href="/treinos">Treinos</a><a href="/pets">Pets</a>
 </nav>
 <section class="hero" aria-labelledby="title" id="home-hero">
 <span class="mono hero-label">PORTO CINZA • RPG MULTIPLAYER</span>
@@ -23,6 +23,11 @@
 <div class="home-layout" id="home-layout">
 <section class="news" id="news" aria-labelledby="news-title">
 <h2 class="section-title" id="news-title">Notícias do distrito</h2>
+<article class="panel news-card">
+<h3>Treinos e companheiros chegaram ao cais</h3>
+<p>Agende um treino para melhorar seu personagem e adote um companheiro para ganhar um bônus nas ruas.</p>
+<div class="actions"><a href="/treinos">Ver treinos</a><a href="/pets">Conhecer os pets</a></div>
+</article>
 <article class="panel news-card">
 <h3>Porto Cinza tem novos endereços</h3>
 <p>Agora cada área do Distrito 47 tem sua própria página. Use o menu para ir direto da rua ao mercado, acompanhar sua gangue ou conferir o ranking.</p>
@@ -71,6 +76,15 @@
 <form class="gang-form" id="create-gang"><input class="field" name="name" aria-label="Nome da gangue" placeholder="Nome da gangue" required minlength="3" maxlength="24"><button class="action">Criar · R$ 120</button></form>
 <button class="action" data-action="leaveGang" hidden>Sair da gangue</button><ol id="gangs" class="ranking"></ol></section>
 <section class="panel" id="ranking" data-area="ranking" hidden><h2 class="section-title">Ranking de jogadores</h2><ol id="board" class="ranking"></ol></section>
+<section class="panel" data-area="treinos" hidden>
+<h2 class="section-title">Centro de treinamento</h2>
+<p class="mini muted">Um treino por vez. Ao vencer o prazo, a graduação é aplicada automaticamente, mesmo se você fechar o jogo.</p>
+<p id="training-status" class="notice" hidden></p><div class="missions" id="trainings"></div>
+</section>
+<section class="panel" data-area="pets" hidden>
+<h2 class="section-title">Adoção no cais</h2>
+<p class="mini muted" id="pet-status">Cada personagem pode adotar um companheiro permanente.</p><div class="missions" id="pets"></div>
+</section>
 <section class="panel" data-area="atividade" hidden><h2 class="section-title">Últimos movimentos</h2><ul id="feed" class="feed"></ul></section>
 </div>
 </div>

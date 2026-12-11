@@ -160,6 +160,37 @@ function display(next) {
     document.querySelector('[data-action=leaveGang]').hidden = !gang;
     $('gangs').replaceChildren(...rank(data.gangs,true));
   }
+  if (route === 'treinos') {
+    const active = state.training;
+    const status = $('training-status');
+    status.hidden = !active;
+    if (active) {
+      const course = data.trainings.find((entry) => entry.id === active.id);
+      const remaining = Math.ceil((active.endsAt - now) / 1000);
+      status.textContent = `${course.name} · termina em ${Math.floor(remaining / 60)} min ${remaining % 60} s, às ${new Date(active.endsAt).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}.`;
+    }
+    $('trainings').replaceChildren(...data.trainings.map((course) => {
+      const rank = state.skills[course.id] || 0;
+      const label = rank >= data.maxTrainingRank ? 'No máximo' : penalty ? 'Aguarde' : active ? 'Treino em curso'
+        : state.cash < course.cash || state.energy < course.energy ? 'Recursos insuficientes' : 'Iniciar treino';
+      return card('↗',course.name,course.description,
+        `${course.duration / 60_000} min · ${money.format(course.cash)} · ${course.energy} EN · Graduação ${rank}/${data.maxTrainingRank}`,
+        button(label,label !== 'Iniciar treino',() => action('train',{id:course.id})));
+    }));
+  }
+  if (route === 'pets') {
+    const companion = data.pets.find((entry) => entry.id === state.pet);
+    $('pet-status').textContent = companion
+      ? `Seu companheiro · ${companion.name}. ${companion.description}`
+      : 'Cada personagem pode adotar um companheiro permanente.';
+    $('pets').replaceChildren(...data.pets.map((pet) => {
+      const label = companion?.id === pet.id ? 'Adotado' : 'Adotar';
+      return card(pet.mark,pet.name,pet.description,money.format(pet.cash),
+        button(label,Boolean(companion) || state.cash < pet.cash,() => {
+          if (window.confirm(`Adotar ${pet.name} como seu companheiro permanente?`)) action('adopt',{id:pet.id});
+        }));
+    }));
+  }
   if (route === 'ranking') $('board').replaceChildren(...rank(data.board));
   if (route === 'atividade') $('feed').replaceChildren(...(state.feed.length ? state.feed : ['Escolha um corre para começar.']).map((entry) => {
       const item = document.createElement('li');
@@ -249,5 +280,5 @@ if (new URLSearchParams(location.search).get('login') === 'google-error') {
 api('config').then(({google}) => { $('google-login').hidden = !google; }).catch(() => {});
 refresh();
 setInterval(() => {
-  if (data && !document.hidden && !document.activeElement?.matches('#missions button, #shop button, #gangs button, #profiles button')) refresh();
+  if (data && !document.hidden && !document.activeElement?.matches('#missions button, #shop button, #gangs button, #profiles button, #trainings button, #pets button')) refresh();
 },5000);

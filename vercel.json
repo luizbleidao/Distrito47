@@ -37,6 +37,14 @@
     {
       "source": "/atividade",
       "destination": "/index.html"
+    },
+    {
+      "source": "/treinos",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/pets",
+      "destination": "/index.html"
     }
   ]
 }
