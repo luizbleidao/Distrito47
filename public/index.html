@@ -6,25 +6,18 @@
 <title>Distrito 47</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap">
-<style>
-:root{color-scheme:dark;--bg:#101213;--panel:#181b1d;--edge:#303537;--fg:#f3eee5;--muted:#a6a9a5;--gold:#ffb458;--green:#9ae4ba;--mono:"IBM Plex Mono",monospace;--display:"Barlow Condensed","Arial Narrow",sans-serif}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px Inter,system-ui,sans-serif}button{font:inherit;cursor:pointer}button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}button:disabled{cursor:default;opacity:.55}header{border-bottom:1px solid var(--edge);background:#141617}.top,main{max-width:1180px;margin:auto;padding-inline:26px}.top{height:64px;display:flex;align-items:center;justify-content:space-between}.brand{font:800 26px var(--display);letter-spacing:.08em}.brand b{color:var(--gold)}.mono{font:500 12px var(--mono);letter-spacing:.04em}.muted{color:var(--muted)}.green{color:var(--green)}.gold{color:var(--gold)}.hero{margin-top:26px;min-height:275px;display:flex;flex-direction:column;justify-content:center;padding:32px 40px;border:1px solid var(--edge);border-radius:12px;background:linear-gradient(90deg,#101718 2%,#101718e8 26%,#10171830 87%),url(hero.webp) center 55%/cover,#273a3e}.hero p{max-width:340px;line-height:1.55;margin:8px 0 0}.hero h1{font:800 clamp(56px,10vw,96px)/.88 var(--display);margin:12px 0 5px;text-transform:uppercase;letter-spacing:-.01em}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:17px 0 25px}.stat,.panel,.mission{background:var(--panel);border:1px solid var(--edge);border-radius:9px}.stat{padding:15px 17px;min-height:90px}.stat strong{display:block;font:700 30px/1 var(--display);margin:6px 0}.bar{height:4px;background:#363a3b;border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold);transition:width .2s}.layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(265px,1fr);gap:24px}.section-title{font:700 31px/1 var(--display);margin:0 0 13px}.missions{display:grid;gap:9px}.mission{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:14px;padding:14px}.icon{display:grid;place-items:center;border:1px solid #63503b;background:#312821;color:var(--gold);height:40px;border-radius:7px;font:600 20px var(--mono)}h3{font-size:15px;margin:0 0 4px}.mission p{margin:0 0 6px;color:var(--muted);line-height:1.4}.action{border:1px solid #765c3e;border-radius:6px;background:#33291e;color:var(--gold);padding:9px 12px;font-weight:700}.action:hover:not(:disabled){background:var(--gold);color:#191410}.panel{padding:16px;margin-bottom:16px}.panel .section-title{font-size:26px}.ranking,.feed{list-style:none;padding:0;margin:0}.ranking li,.feed li{padding:9px 0;border-top:1px solid var(--edge)}.ranking li{display:flex;justify-content:space-between;gap:8px}.feed li{color:var(--muted);line-height:1.45}.feedback{min-height:29px;margin:9px 0;color:var(--green);line-height:1.45}.footer{padding:12px 0 24px;color:var(--muted)}@media(max-width:740px){.layout{grid-template-columns:1fr;gap:12px}.stats{grid-template-columns:repeat(2,1fr)}.top,main{padding-inline:14px}.hero{padding:26px;min-height:225px}.mission{grid-template-columns:minmax(0,1fr) auto}.icon{display:none}.mission p{font-size:13px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
-</style>
-
-<style>
-[hidden]{display:none!important}.top a{color:var(--muted)}.top-right,.actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px}.auth{max-width:490px;margin:20px auto}.auth label{display:grid;gap:6px;margin:12px 0}.field{width:100%;min-width:0;background:#111415;border:1px solid var(--edge);border-radius:5px;padding:10px;color:var(--fg);font:inherit}.dashboard{margin-top:20px}.notice{padding:12px 15px;background:#202425;border:1px solid var(--edge);border-radius:8px;line-height:1.55}.notice strong{color:var(--gold)}.shop{margin-top:20px}.shop .mission{margin-bottom:8px}.gang-form{display:flex;gap:8px;margin:12px 0}.ranking li{align-items:center}.ranking .action{padding:5px 7px}.rank-name{overflow-wrap:anywhere}.feedback[data-error=true]{color:#ffa991}.mini{margin:8px 0 12px;line-height:1.5}.layout aside{min-width:0}
-</style>
+<link rel="stylesheet" href="/district.css">
 </head>
 <body>
-<header><div class="top"><span class="brand">DISTRITO <b>47</b></span><div class="top-right"><button class="action" id="logout" hidden>Sair</button></div></div></header>
+<header><div class="top"><a class="brand" href="/"><span class="brand-mark">D<span>47</span></span> DISTRITO <b>47</b></a><div class="top-right"><button class="action" id="logout" hidden>Sair</button></div></div></header>
 <main>
 <section class="hero" aria-labelledby="title">
-<span class="mono gold">PORTO CINZA / MULTIPLAYER</span>
+<span class="mono hero-label">PORTO CINZA • RPG MULTIPLAYER</span>
 <h1 id="title">Distrito 47</h1>
-<p>Faça seus corres, encontre uma gangue e dispute influência com outros jogadores.</p>
+<p>Escolha sua especialidade, faça seus corres e dispute o controle do cais com sua gangue.</p>
 </section>
 <section class="panel auth" id="auth">
-<h2 class="section-title">Entrada no distrito</h2>
+<h2 class="section-title">Entrada no distrito</h2><p class="muted">Crie seu personagem e suba no ranking de Porto Cinza.</p>
 <form id="account" method="post">
 <label>Nome de jogador <input class="field" name="name" autocomplete="username" required minlength="3" maxlength="20"></label>
 <label>Senha <input class="field" name="password" type="password" autocomplete="current-password" required minlength="10" maxlength="128"></label>
@@ -34,26 +27,30 @@
 <p id="auth-feedback" class="feedback" role="status"></p>
 </section>
 <div id="dashboard" class="dashboard" hidden>
+<nav class="district-nav" aria-label="Áreas do distrito">
+<a href="#corres">Corres</a><a href="#perfil">Perfil</a><a href="#mercado">Mercado</a><a href="#gangues">Gangues</a><a href="#ranking">Ranking</a>
+</nav>
 <p class="notice" id="climate"></p>
 <section class="stats" aria-label="Status do personagem">
 <div class="stat"><span class="mono muted">ENERGIA</span><strong id="energy"></strong><div class="bar"><i id="energy-bar"></i></div><span class="mono muted" id="recovery"></span></div>
 <div class="stat"><span class="mono muted">CARTEIRA</span><strong id="cash" class="green"></strong></div>
-<div class="stat"><span class="mono muted">NÍVEL</span><strong id="level"></strong><span class="mono muted" id="xp"></span></div>
+<div class="stat"><span class="mono muted">NÍVEL</span><strong id="level"></strong><div class="bar xp-bar" aria-hidden="true"><i id="xp-bar"></i></div><span class="mono muted" id="xp"></span></div>
 <div class="stat"><span class="mono muted">INFLUÊNCIA</span><strong id="score" class="gold"></strong><span class="mono muted" id="player"></span></div>
 </section>
 <p id="feedback" class="feedback" role="status"></p>
 <div class="layout">
 <div>
-<section><h2 class="section-title">Corres do distrito</h2><p id="restriction" class="gold" hidden></p><div id="missions" class="missions"></div></section>
-<section class="shop"><h2 class="section-title">Equipamentos e imóveis</h2><div id="shop"></div></section>
+<section id="perfil" class="panel profile-panel"><h2 class="section-title">Especialidade</h2><p class="mini muted" id="profile-details"></p><div id="profiles" class="profiles"></div></section>
+<section id="corres" class="mission-section"><h2 class="section-title">Corres do distrito</h2><p class="mini muted">Corres abaixo do seu nível rendem menos XP. A recompensa exibida já considera seu nível e seus bônus.</p><p id="restriction" class="gold" hidden></p><div id="missions" class="missions"></div></section>
+<section class="shop" id="mercado"><h2 class="section-title">Equipamentos e imóveis</h2><div id="shop"></div></section>
 </div>
 <aside>
 <section class="panel"><h2 class="section-title">Ponto de apoio</h2><p class="mini muted" id="rest-details"></p><div class="actions"><button class="action" data-action="meal">Refeição · R$ 45</button><button class="action" data-action="rest">Descansar</button></div></section>
 <section class="panel"><h2 class="section-title">Desafio diário</h2><p class="mini muted" id="daily-details"></p><button class="action" data-action="daily">Resgatar prêmio</button></section>
-<section class="panel"><h2 class="section-title">Gangues</h2><p class="mini muted" id="membership"></p>
+<section class="panel" id="gangues"><h2 class="section-title">Gangues</h2><p class="mini muted" id="membership"></p>
 <form class="gang-form" id="create-gang"><input class="field" name="name" aria-label="Nome da gangue" placeholder="Nome da gangue" required minlength="3" maxlength="24"><button class="action">Criar · R$ 120</button></form>
 <button class="action" data-action="leaveGang" hidden>Sair da gangue</button><ol id="gangs" class="ranking"></ol></section>
-<section class="panel"><h2 class="section-title">Ranking de jogadores</h2><ol id="board" class="ranking"></ol></section>
+<section class="panel" id="ranking"><h2 class="section-title">Ranking de jogadores</h2><ol id="board" class="ranking"></ol></section>
 <section class="panel"><h2 class="section-title">Últimos movimentos</h2><ul id="feed" class="feed"></ul></section>
 </aside>
 </div>

@@ -75,7 +75,7 @@ function display(next) {
   $('dashboard').hidden = !data;
   $('logout').hidden = !data;
   if (!data) return;
-  const {state, climate, name, level, now, gang} = data;
+  const {state, climate, name, level, now, gang, progression} = data;
   const penalty = state.until > now;
   $('climate').textContent = `${climate.name} · Limite de ${climate.capacity} EN · ${climate.cost ? `+${climate.cost} EN por corre` : 'Custo normal nos corres'} · Próximo clima à meia-noite UTC`;
   $('energy').textContent = `${state.energy}/${climate.capacity}`;
@@ -83,7 +83,27 @@ function display(next) {
   $('recovery').textContent = state.energy === climate.capacity ? 'Energia cheia' : `+1 a cada ${climate.tick / 1000}s`;
   $('cash').textContent = money.format(state.cash);
   $('level').textContent = level;
-  $('xp').textContent = `${state.xp % 100}/100 XP`;
+  $('xp').textContent = `${progression.earned}/${progression.required} XP`;
+  $('xp-bar').style.width = `${100 * progression.earned / progression.required}%`;
+  const profile = data.profiles.find((entry) => entry.id === state.profile);
+  $('profile-details').textContent = profile
+    ? `${profile.name} · ${profile.description}`
+    : 'Escolha uma especialidade permanente para este personagem.';
+  $('profiles').replaceChildren(...(profile ? [] : data.profiles.map((entry) => {
+    const tile = document.createElement('div');
+    tile.className = 'profile-tile';
+    const name = document.createElement('h3');
+    name.textContent = entry.mark + ' ' + entry.name;
+    const description = document.createElement('p');
+    description.className = 'mini muted';
+    description.textContent = entry.description;
+    const choose = button('Escolher',false,() => {
+      if (window.confirm(`Escolher ${entry.name} como especialidade permanente?`)) action('profile',{id:entry.id});
+    });
+    choose.setAttribute('aria-label','Escolher ' + entry.name);
+    tile.append(name,description,choose);
+    return tile;
+  })));
   $('score').textContent = state.score;
   $('player').textContent = name;
   $('restriction').hidden = !penalty;
@@ -92,7 +112,7 @@ function display(next) {
     const blocked = penalty ? 'Aguarde' : level < mission.level ? `Nível ${mission.level}` : mission.gang && !gang ? 'Requer gangue' : mission.energy > state.energy ? 'Sem energia' : '';
     const risk = mission.jail ? `${mission.jail}% prisão` : mission.overdose ? `${mission.overdose}% overdose` : 'Sem penalidade';
     const success = Math.round(mission.chance * (100 - (mission.jail || mission.overdose || 0)) / 100);
-    return card('↗',mission.name,`${risk} · ${success}% de êxito total`,`${mission.energy} EN · ${money.format(mission.cash)} · ${mission.score} influência`,
+    return card(({drive:'↯',stealth:'◈',fight:'✦',trade:'≋'})[mission.kind],mission.name,`${risk} · ${success}% de êxito total`,`${mission.energy} EN · ${money.format(mission.cash)} · ${mission.xp} XP · ${mission.score} INF`,
       button(blocked || 'Jogar',Boolean(blocked),() => action('mission',{id:mission.id})));
   });
   $('missions').replaceChildren(...missionRows);
@@ -201,5 +221,5 @@ if (new URLSearchParams(location.search).get('login') === 'google-error') {
 api('config').then(({google}) => { $('google-login').hidden = !google; }).catch(() => {});
 refresh();
 setInterval(() => {
-  if (data && !document.hidden && !document.activeElement?.matches('#missions button, #shop button, #gangs button')) refresh();
+  if (data && !document.hidden && !document.activeElement?.matches('#missions button, #shop button, #gangs button, #profiles button')) refresh();
 },5000);
