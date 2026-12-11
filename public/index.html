@@ -12,7 +12,7 @@
 <header><div class="top"><a class="brand" href="/"><span class="brand-mark">D<span>47</span></span> DISTRITO <b>47</b></a><div class="top-right"><button class="action" id="logout" hidden>Sair</button></div></div></header>
 <main>
 <nav class="district-nav" aria-label="Áreas do distrito">
-<a href="/">Notícias</a><a href="/corres">Corres</a><a href="/perfil">Perfil</a><a href="/mercado">Mercado</a><a href="/gangues">Gangues</a><a href="/ranking">Ranking</a><a href="/apoio">Ponto de apoio</a><a href="/desafios">Desafios</a><a href="/atividade">Atividade</a><a href="/treinos">Treinos</a><a href="/pets">Pets</a>
+<a href="/">Notícias</a><a href="/corres">Corres</a><a href="/perfil">Perfil</a><a href="/mercado">Mercado</a><a href="/gangues">Gangues</a><a href="/ranking">Ranking</a><a href="/apoio">Ponto de apoio</a><a href="/desafios">Desafios</a><a href="/atividade">Atividade</a><a href="/treinos">Treinos</a><a href="/pets">Pets</a><a href="/cassino">Cassino</a><a href="/negociacoes">Negociações</a>
 </nav>
 <section class="hero" aria-labelledby="title" id="home-hero">
 <span class="mono hero-label">PORTO CINZA • RPG MULTIPLAYER</span>
@@ -23,6 +23,11 @@
 <div class="home-layout" id="home-layout">
 <section class="news" id="news" aria-labelledby="news-title">
 <h2 class="section-title" id="news-title">Notícias do distrito</h2>
+<article class="panel news-card">
+<h3>Roleta, bicho e Grande-Sena no cais</h3>
+<p>Abra uma mesa com dinheiro do personagem ou confira os preços do mercado clandestino. Alguns corres agora rendem mercadorias para negociar.</p>
+<div class="actions"><a href="/cassino">Entrar no cassino</a><a href="/negociacoes">Consultar cotações</a></div>
+</article>
 <article class="panel news-card">
 <h3>Treinos e companheiros chegaram ao cais</h3>
 <p>Agende um treino de Resistência para aumentar sua energia máxima ou adote um companheiro. Corres perigosos agora podem causar ferimentos.</p>
@@ -85,6 +90,42 @@
 <section class="panel" data-area="pets" hidden>
 <h2 class="section-title">Adoção no cais</h2>
 <p class="mini muted" id="pet-status">Cada personagem pode adotar um companheiro permanente.</p><div class="missions" id="pets"></div>
+</section>
+<section data-area="cassino" hidden>
+<p class="notice">Apostas com dinheiro fictício da carteira do jogo, sem saque ou prêmio real. As rodadas são individuais e o resultado sai na hora.</p>
+<p id="last-bet" class="notice" hidden></p>
+<div class="casino-grid">
+<form class="panel wager" data-game="roulette">
+<h2 class="section-title">Roleta do Cais</h2>
+<p>Escolha par ou ímpar. O zero dá a vitória à casa. A chance de ganhar é 6 em 13 e o prêmio bruto é 2× a aposta.</p>
+<label>Resultado <select class="field" name="pick"><option value="even">Par</option><option value="odd">Ímpar</option></select></label>
+<label>Aposta (R$ do jogo) <input class="field" name="stake" type="number" min="5" max="100" step="1" value="5" required></label>
+<button class="action">Girar roleta</button><p class="feedback" role="status"></p>
+</form>
+<form class="panel wager" data-game="animal">
+<h2 class="section-title">Bicho do Cais</h2>
+<p>Escolha um entre oito animais. Se o seu sair, o prêmio bruto é 7× a aposta.</p>
+<label>Animal <select class="field" name="pick" id="animal-pick" required></select></label>
+<label>Aposta (R$ do jogo) <input class="field" name="stake" type="number" min="5" max="100" step="1" value="5" required></label>
+<button class="action">Sortear bicho</button><p class="feedback" role="status"></p>
+</form>
+<form class="panel wager lottery" data-game="lottery">
+<h2 class="section-title">Grande-Sena do Distrito</h2>
+<p>Marque quatro números de 1 a 24. O prêmio bruto é 5× com dois acertos, 35× com três e 1.000× com quatro.</p>
+<fieldset class="lottery-field"><legend id="lottery-count">Números · 0/4</legend><div class="lottery-grid" id="lottery-grid"></div></fieldset>
+<label>Aposta (R$ do jogo) <input class="field" name="stake" type="number" min="5" max="100" step="1" value="5" required></label>
+<button class="action">Sortear Grande-Sena</button><p class="feedback" role="status"></p>
+</form>
+</div>
+</section>
+<section data-area="negociacoes" hidden>
+<div class="panel">
+<h2 class="section-title">Mercado clandestino</h2>
+<p>Os vendedores de Porto Cinza negociam substâncias fictícias, peças e objetos raros com dinheiro do jogo. Drogas são itens de comércio. As cotações são compartilhadas e mudam a cada 30 minutos.</p>
+<p class="notice" id="market-clock"></p>
+<label>Unidades por negociação <input class="field trade-quantity" id="trade-quantity" type="number" min="1" max="20" step="1" value="1" required></label>
+</div>
+<div class="missions" id="market-items"></div>
 </section>
 <section class="panel" data-area="atividade" hidden><h2 class="section-title">Últimos movimentos</h2><ul id="feed" class="feed"></ul></section>
 </div>

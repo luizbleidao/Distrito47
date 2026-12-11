@@ -45,6 +45,14 @@
     {
       "source": "/pets",
       "destination": "/index.html"
+    },
+    {
+      "source": "/cassino",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/negociacoes",
+      "destination": "/index.html"
     }
   ]
 }

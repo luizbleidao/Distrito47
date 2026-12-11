@@ -4,7 +4,7 @@ import handler from './lib/handler.mjs';
 
 const files = new Map([
   ['/', ['text/html; charset=utf-8','index.html']],
-  ...["corres", "perfil", "mercado", "gangues", "ranking", "apoio", "desafios", "atividade", "treinos", "pets"].map((route) => ['/' + route, ['text/html; charset=utf-8','index.html']]),
+  ...["corres", "perfil", "mercado", "gangues", "ranking", "apoio", "desafios", "atividade", "treinos", "pets", "cassino", "negociacoes"].map((route) => ['/' + route, ['text/html; charset=utf-8','index.html']]),
   ['/district.css', ['text/css; charset=utf-8','district.css']],
   ['/client.js', ['text/javascript; charset=utf-8','client.js']],
   ['/hero.webp', ['image/webp','hero.webp']],

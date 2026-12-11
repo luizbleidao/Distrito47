@@ -147,3 +147,88 @@ h3 { margin: 0 0 2px; font-size: 14px; }
 @media (min-width: 731px) {
   .stats { grid-template-columns: repeat(5,minmax(0,1fr)); }
 }
+
+/* Daylight palette for the district ledger. */
+:root {
+  color-scheme: light;
+  --bg: #eee2ce;
+  --panel: #fff7e8;
+  --edge: #bba384;
+  --ink: #2e251a;
+  --muted: #65523e;
+  --amber: #8a421a;
+  --green: #3d5d35;
+}
+body {
+  background: radial-gradient(ellipse at top,#fff3dc,transparent 56rem),
+    repeating-linear-gradient(0deg,#efe4d0 0 3px,#ede0ca 3px 5px);
+}
+header { background: #392a20; border-top-color: #cc7c3c; border-bottom-color: #936444; }
+.brand, .brand-mark span { color: #fff1d5; }
+.brand b, .brand-mark { color: #ffc183; }
+.hero {
+  background: linear-gradient(90deg,#241810d9 0%,#2822156b 48%,#af7b3a13 100%),
+    url("/hero.webp") center 56%/cover,#68523c;
+  border-color: #b37a4c;
+  box-shadow: inset 0 0 38px #30201040,0 3px 12px #482e1318;
+}
+.hero-label { color: #ffce8b; }
+.hero p { color: #fff3dd; }
+.district-nav { background: #fff3df; }
+.district-nav a { color: #61371d; }
+.district-nav a:hover { background: #f3d9b5; }
+.district-nav a[aria-current="page"] { background: #9b4b24; color: #fff8ed; box-shadow: inset 0 -2px #59301c; }
+.notice { background: #f5e3c5; color: #623e27; }
+.stat { border-top-color: #ac6b38; }
+.section-title {
+  color: #713714;
+  border-color: #b99974;
+  background: repeating-linear-gradient(135deg,#efd7b1 0 5px,#ecd1a8 5px 10px);
+}
+.panel, .mission { box-shadow: 0 2px 3px #6546220d; }
+.mission:nth-child(even), .profile-tile { background: #f7ead4; }
+.icon { background: #f1dbba; border-color: #c29e70; color: #77431f; }
+.action {
+  background: linear-gradient(#f0d4ab,#e6bf8f);
+  border-color: #a47048;
+  color: #542a13;
+}
+.action:hover:not(:disabled) { background: #8a421a; color: #fff6e5; }
+.action:disabled { opacity: .62; }
+.field { background: #fffaf1; color: var(--ink); }
+.bar { background: #dfc9a7; }
+.bar i { background: #65794a; }
+.xp-bar i { background: #ad6338; }
+.health-bar i { background: #ad5146; }
+.ranking li, .feed li { border-color: #dacaaf; }
+.feedback[data-error=true] { color: #9a3529; }
+.casino-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.wager { margin: 0; }
+.wager p { color: var(--muted); }
+.wager > label { display: grid; gap: 4px; margin-bottom: 10px; }
+.wager .action { min-height: 35px; }
+.lottery { grid-column: 1/-1; }
+.lottery-field { min-width: 0; border: 1px solid var(--edge); margin: 0 0 12px; }
+.lottery-grid { display: grid; grid-template-columns: repeat(8,minmax(0,1fr)); gap: 6px; }
+.lottery-grid label { position: relative; min-width: 0; }
+.lottery-grid input { position: absolute; opacity: 0; }
+.lottery-grid span {
+  display: grid;
+  place-items: center;
+  min-height: 35px;
+  background: #f5e5cb;
+  border: 1px solid var(--edge);
+  font: 600 13px var(--mono);
+  cursor: pointer;
+}
+.lottery-grid input:focus-visible + span { outline: 2px solid var(--amber); outline-offset: -2px; }
+.lottery-grid input:checked + span { background: #8a421a; color: #fff8ed; }
+.lottery-grid input:disabled + span { opacity: .55; cursor: default; }
+.trade-quantity { max-width: 85px; margin-left: 6px; }
+.trade-actions { justify-content: flex-end; }
+@media (max-width: 540px) {
+  .casino-grid { grid-template-columns: 1fr; }
+  .lottery-grid { grid-template-columns: repeat(6,minmax(0,1fr)); }
+  #market-items .mission { grid-template-columns: minmax(0,1fr); }
+  .trade-actions { justify-content: flex-start; }
+}

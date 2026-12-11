@@ -85,6 +85,65 @@ function rank(list, member = false) {
   });
 }
 
+function renderMarket() {
+  if (!data?.market) return;
+  const {market,state,now} = data;
+  const restriction = state.until > now;
+  const quantity = $('trade-quantity').valueAsNumber;
+  const invalid = !Number.isSafeInteger(quantity) || quantity < 1 || quantity > 20;
+  $('market-clock').textContent = 'Próxima cotação às ' + new Date(market.nextAt).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+  $('market-items').replaceChildren(...market.items.map((good) => {
+    const owned = state.tradeStock[good.id] || 0;
+    const controls = document.createElement('div');
+    controls.className = 'actions trade-actions';
+    for (const [side,label] of [['buy','Comprar'],['sell','Vender']]) {
+      const total = good[side] * quantity;
+      const blocked = side === 'buy' ? state.cash < total || owned + quantity > market.maxStock : owned < quantity;
+      const trade = button(label,restriction || invalid || blocked,
+        () => action('trade',{id:good.id,side,quantity,period:market.period}));
+      trade.setAttribute('aria-label',`${label} ${good.name}${invalid ? '' : ` por ${money.format(total)}`}`);
+      controls.append(trade);
+    }
+    return card('◇',good.name,`${good.dealer} · ${good.type} · Estoque ${owned}/${market.maxStock}`,
+      `Compra ${money.format(good.buy)} · Venda ${money.format(good.sell)} por unidade`,controls);
+  }));
+}
+
+function initializeCasino() {
+  const grid = $('lottery-grid');
+  for (let number = 1; number <= 24; number++) {
+    const label = document.createElement('label');
+    const box = document.createElement('input');
+    box.type = 'checkbox';
+    box.name = 'pick';
+    box.value = number;
+    const text = document.createElement('span');
+    text.textContent = number;
+    label.append(box,text);
+    grid.append(label);
+  }
+  grid.addEventListener('change',() => {
+    const selected = grid.querySelectorAll(':checked').length;
+    $('lottery-count').textContent = `Números · ${selected}/4`;
+    grid.querySelectorAll('input:not(:checked)').forEach((box) => { box.disabled = selected === 4; });
+  });
+  document.querySelectorAll('.wager').forEach((form) => {
+    form.addEventListener('submit',(event) => {
+      event.preventDefault();
+      if (!data) return;
+      const status = form.querySelector('[role=status]');
+      const fields = new FormData(form);
+      const game = form.dataset.game;
+      const pick = game === 'lottery' ? fields.getAll('pick').map(Number) : fields.get('pick');
+      if (game === 'lottery' && pick.length !== 4) {
+        note(status,'Marque quatro números diferentes.',true);
+        return;
+      }
+      action('bet',{game,pick,stake:Number(fields.get('stake'))},status);
+    });
+  });
+}
+
 function display(next) {
   data = next;
   $('auth').hidden = Boolean(data);
@@ -138,7 +197,7 @@ function display(next) {
         `${entry.chance}% ${entry.label}${entry.damage ? ` (−${entry.damage} PV)` : ''}`).join(' · ');
       const riskTotal = mission.risks.reduce((total,entry) => total + entry.chance,0);
       const success = Math.round(mission.chance * (100 - riskTotal) / 100);
-      return card(({drive:'↯',stealth:'◈',fight:'✦',trade:'≋'})[mission.kind],mission.name,`${success}% de êxito${risk ? ` · ${risk}` : ''}`,`${mission.energy} EN · ${money.format(mission.cash)} · ${mission.xp} XP · ${mission.score} INF`,
+      return card(({drive:'↯',stealth:'◈',fight:'✦',trade:'≋'})[mission.kind],mission.name,`${success}% de êxito${risk ? ` · ${risk}` : ''}${mission.drops.length ? ` · Achados no êxito: ${mission.drops.map(drop => `${drop.name} ${drop.chance}%`).join(', ')}` : ''}`,`${mission.energy} EN · ${money.format(mission.cash)} · ${mission.xp} XP · ${mission.score} INF`,
         button(blocked || 'Jogar',Boolean(blocked),() => action('mission',{id:mission.id})));
     });
     $('missions').replaceChildren(...missionRows);
@@ -168,6 +227,17 @@ function display(next) {
     $('create-gang').querySelector('button').disabled = state.cash < 120;
     document.querySelector('[data-action=leaveGang]').hidden = !gang;
     $('gangs').replaceChildren(...rank(data.gangs,true));
+  }
+  if (route === 'negociacoes') renderMarket();
+  if (route === 'cassino') {
+    if (!$('animal-pick').options.length) {
+      for (const animal of data.betting.animals) $('animal-pick').add(new Option(animal,animal));
+    }
+    document.querySelectorAll('.wager button').forEach((control) => {
+      control.disabled = penalty || state.cash < data.betting.min;
+    });
+    $('last-bet').hidden = !state.lastBet;
+    $('last-bet').textContent = state.lastBet || '';
   }
   if (route === 'treinos') {
     const active = state.training;
@@ -208,14 +278,14 @@ function display(next) {
     }));
   }
   
-  async function action(type, extras = {}) {
+  async function action(type, extras = {}, status = $('feedback')) {
     if (busy) return;
     busy = true;
     revision++;
     try {
       const next = await api('action',{action:type,...extras});
       display(next);
-      note($('feedback'),next.message);
+      note(status,next.message);
     } catch (error) {
       if (error.status === 401) display(null);
       note(data ? $('feedback') : $('auth-feedback'),error.message,true);
@@ -281,6 +351,8 @@ async function refresh() {
     refreshing = false;
   }
 }
+if (route === 'cassino') initializeCasino();
+if (route === 'negociacoes') $('trade-quantity').addEventListener('input',renderMarket);
 $('account').querySelectorAll('button').forEach((control) => { control.disabled = false; });
 if (new URLSearchParams(location.search).get('login') === 'google-error') {
   note($('auth-feedback'),'Não foi possível entrar com Google. Tente novamente.',true);
@@ -289,5 +361,5 @@ if (new URLSearchParams(location.search).get('login') === 'google-error') {
 api('config').then(({google}) => { $('google-login').hidden = !google; }).catch(() => {});
 refresh();
 setInterval(() => {
-  if (data && !document.hidden && !document.activeElement?.matches('#missions button, #shop button, #gangs button, #profiles button, #trainings button, #pets button')) refresh();
+  if (data && !document.hidden && !document.activeElement?.matches('#missions button, #shop button, #gangs button, #profiles button, #trainings button, #pets button, #market-items button')) refresh();
 },5000);
