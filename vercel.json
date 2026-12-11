@@ -2,6 +2,41 @@
   "framework": null,
   "outputDirectory": "public",
   "rewrites": [
-    { "source": "/api/:operation", "destination": "/api/dispatch?operation=:operation" }
+    {
+      "source": "/api/:operation",
+      "destination": "/api/dispatch?operation=:operation"
+    },
+    {
+      "source": "/corres",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/perfil",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/mercado",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/gangues",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/ranking",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/apoio",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/desafios",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/atividade",
+      "destination": "/index.html"
+    }
   ]
 }

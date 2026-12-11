@@ -1,4 +1,20 @@
 const $ = (id) => document.getElementById(id);
+const route = location.pathname.replace(/^\/|\/$/g,'');
+const navigation = document.querySelector('.district-nav');
+const activeLink = [...navigation.querySelectorAll('a')].find((link) => link.pathname === '/' + route);
+const isHome = route === '';
+if (activeLink) activeLink.setAttribute('aria-current','page');
+$('home-hero').hidden = !isHome;
+$('news').hidden = !isHome;
+$('home-layout').classList.toggle('home-layout',isHome);
+$('page-title').hidden = isHome;
+if (!isHome && activeLink) {
+  $('page-title').textContent = activeLink.textContent;
+  document.title = `${activeLink.textContent} · Distrito 47`;
+}
+const area = [...document.querySelectorAll('[data-area]')].find((section) => section.dataset.area === route);
+if (area) area.hidden = false;
+
 const money = new Intl.NumberFormat('pt-BR',{ style:'currency', currency:'BRL', maximumFractionDigits:0 });
 let data;
 let busy = false;
@@ -85,74 +101,86 @@ function display(next) {
   $('level').textContent = level;
   $('xp').textContent = `${progression.earned}/${progression.required} XP`;
   $('xp-bar').style.width = `${100 * progression.earned / progression.required}%`;
-  const profile = data.profiles.find((entry) => entry.id === state.profile);
-  $('profile-details').textContent = profile
-    ? `${profile.name} · ${profile.description}`
-    : 'Escolha uma especialidade permanente para este personagem.';
-  $('profiles').replaceChildren(...(profile ? [] : data.profiles.map((entry) => {
-    const tile = document.createElement('div');
-    tile.className = 'profile-tile';
-    const name = document.createElement('h3');
-    name.textContent = entry.mark + ' ' + entry.name;
-    const description = document.createElement('p');
-    description.className = 'mini muted';
-    description.textContent = entry.description;
-    const choose = button('Escolher',false,() => {
-      if (window.confirm(`Escolher ${entry.name} como especialidade permanente?`)) action('profile',{id:entry.id});
-    });
-    choose.setAttribute('aria-label','Escolher ' + entry.name);
-    tile.append(name,description,choose);
-    return tile;
-  })));
+  if (route === 'perfil') {
+    const profile = data.profiles.find((entry) => entry.id === state.profile);
+    $('profile-details').textContent = profile
+      ? `${profile.name} · ${profile.description}`
+      : 'Escolha uma especialidade permanente para este personagem.';
+    $('profiles').replaceChildren(...(profile ? [] : data.profiles.map((entry) => {
+      const tile = document.createElement('div');
+      tile.className = 'profile-tile';
+      const name = document.createElement('h3');
+      name.textContent = entry.mark + ' ' + entry.name;
+      const description = document.createElement('p');
+      description.className = 'mini muted';
+      description.textContent = entry.description;
+      const choose = button('Escolher',false,() => {
+        if (window.confirm(`Escolher ${entry.name} como especialidade permanente?`)) action('profile',{id:entry.id});
+      });
+      choose.setAttribute('aria-label','Escolher ' + entry.name);
+      tile.append(name,description,choose);
+      return tile;
+    })));
+  }
   $('score').textContent = state.score;
   $('player').textContent = name;
-  $('restriction').hidden = !penalty;
-  $('restriction').textContent = penalty ? `${state.penalty} · faltam ${Math.ceil((state.until - now) / 1000)}s` : '';
-  const missionRows = data.missions.map((mission) => {
-    const blocked = penalty ? 'Aguarde' : level < mission.level ? `Nível ${mission.level}` : mission.gang && !gang ? 'Requer gangue' : mission.energy > state.energy ? 'Sem energia' : '';
-    const risk = mission.jail ? `${mission.jail}% prisão` : mission.overdose ? `${mission.overdose}% overdose` : 'Sem penalidade';
-    const success = Math.round(mission.chance * (100 - (mission.jail || mission.overdose || 0)) / 100);
-    return card(({drive:'↯',stealth:'◈',fight:'✦',trade:'≋'})[mission.kind],mission.name,`${risk} · ${success}% de êxito total`,`${mission.energy} EN · ${money.format(mission.cash)} · ${mission.xp} XP · ${mission.score} INF`,
-      button(blocked || 'Jogar',Boolean(blocked),() => action('mission',{id:mission.id})));
-  });
-  $('missions').replaceChildren(...missionRows);
-  $('shop').replaceChildren(...data.items.map((item) => {
-    const owned = state.inventory.includes(item.id);
-    return card('◇',item.name,item.description,`${item.type} · ${money.format(item.cost)}`,
-      button(owned ? 'Comprado' : 'Comprar',owned || state.cash < item.cost,() => action('buy',{id:item.id})));
-  }));
-  const rest = Math.max(0,Math.ceil((state.nextRest - now) / 1000));
-  $('rest-details').textContent = `Refeição: +30 EN. Descanso: +${state.inventory.includes('home') ? 40 : 20} EN a cada 3 min.` + (rest ? ` Disponível em ${rest}s.` : '');
-  document.querySelector('[data-action=rest]').disabled = penalty || rest > 0 || state.energy >= climate.capacity;
-  document.querySelector('[data-action=meal]').disabled = penalty || state.cash < 45 || state.energy >= climate.capacity;
-  $('daily-details').textContent = state.claimed ? 'Prêmio resgatado. Um novo desafio começa à meia-noite UTC.' : `${Math.min(state.wins,3)}/3 corres bem-sucedidos · R$ 90 e 10 de influência.`;
-  document.querySelector('[data-action=daily]').disabled = state.claimed || state.wins < 3;
-  $('membership').textContent = gang ? 'Sua gangue · ' + gang.name : 'Crie uma gangue ou entre em uma existente. O ranking soma a influência dos integrantes.';
-  $('create-gang').hidden = Boolean(gang);
-  $('create-gang').querySelector('button').disabled = state.cash < 120;
-  document.querySelector('[data-action=leaveGang]').hidden = !gang;
-  $('gangs').replaceChildren(...rank(data.gangs,true));
-  $('board').replaceChildren(...rank(data.board));
-  $('feed').replaceChildren(...(state.feed.length ? state.feed : ['Escolha um corre para começar.']).map((entry) => {
-    const item = document.createElement('li');
-    item.textContent = entry;
-    return item;
-  }));
-}
-
-async function action(type, extras = {}) {
-  if (busy) return;
-  busy = true;
-  revision++;
-  try {
-    const next = await api('action',{action:type,...extras});
-    display(next);
-    note($('feedback'),next.message);
-  } catch (error) {
-    if (error.status === 401) display(null);
-    note(data ? $('feedback') : $('auth-feedback'),error.message,true);
-  } finally {
-    busy = false;
+  if (route === 'corres') {
+    $('restriction').hidden = !penalty;
+    $('restriction').textContent = penalty ? `${state.penalty} · faltam ${Math.ceil((state.until - now) / 1000)}s` : '';
+    const missionRows = data.missions.map((mission) => {
+      const blocked = penalty ? 'Aguarde' : level < mission.level ? `Nível ${mission.level}` : mission.gang && !gang ? 'Requer gangue' : mission.energy > state.energy ? 'Sem energia' : '';
+      const risk = mission.jail ? `${mission.jail}% prisão` : mission.overdose ? `${mission.overdose}% overdose` : 'Sem penalidade';
+      const success = Math.round(mission.chance * (100 - (mission.jail || mission.overdose || 0)) / 100);
+      return card(({drive:'↯',stealth:'◈',fight:'✦',trade:'≋'})[mission.kind],mission.name,`${risk} · ${success}% de êxito total`,`${mission.energy} EN · ${money.format(mission.cash)} · ${mission.xp} XP · ${mission.score} INF`,
+        button(blocked || 'Jogar',Boolean(blocked),() => action('mission',{id:mission.id})));
+    });
+    $('missions').replaceChildren(...missionRows);
+  }
+  if (route === 'mercado') {
+    $('shop').replaceChildren(...data.items.map((item) => {
+      const owned = state.inventory.includes(item.id);
+      return card('◇',item.name,item.description,`${item.type} · ${money.format(item.cost)}`,
+        button(owned ? 'Comprado' : 'Comprar',owned || state.cash < item.cost,() => action('buy',{id:item.id})));
+    }));
+  }
+  if (route === 'apoio') {
+    const rest = Math.max(0,Math.ceil((state.nextRest - now) / 1000));
+    $('rest-details').textContent = `Refeição: +30 EN. Descanso: +${state.inventory.includes('home') ? 40 : 20} EN a cada 3 min.` + (rest ? ` Disponível em ${rest}s.` : '');
+    document.querySelector('[data-action=rest]').disabled = penalty || rest > 0 || state.energy >= climate.capacity;
+    document.querySelector('[data-action=meal]').disabled = penalty || state.cash < 45 || state.energy >= climate.capacity;
+  }
+  if (route === 'desafios') {
+    $('daily-details').textContent = state.claimed ? 'Prêmio resgatado. Um novo desafio começa à meia-noite UTC.' : `${Math.min(state.wins,3)}/3 corres bem-sucedidos · R$ 90 e 10 de influência.`;
+    document.querySelector('[data-action=daily]').disabled = state.claimed || state.wins < 3;
+  }
+  if (route === 'gangues') {
+    $('membership').textContent = gang ? 'Sua gangue · ' + gang.name : 'Crie uma gangue ou entre em uma existente. O ranking soma a influência dos integrantes.';
+    $('create-gang').hidden = Boolean(gang);
+    $('create-gang').querySelector('button').disabled = state.cash < 120;
+    document.querySelector('[data-action=leaveGang]').hidden = !gang;
+    $('gangs').replaceChildren(...rank(data.gangs,true));
+  }
+  if (route === 'ranking') $('board').replaceChildren(...rank(data.board));
+  if (route === 'atividade') $('feed').replaceChildren(...(state.feed.length ? state.feed : ['Escolha um corre para começar.']).map((entry) => {
+      const item = document.createElement('li');
+      item.textContent = entry;
+      return item;
+    }));
+  }
+  
+  async function action(type, extras = {}) {
+    if (busy) return;
+    busy = true;
+    revision++;
+    try {
+      const next = await api('action',{action:type,...extras});
+      display(next);
+      note($('feedback'),next.message);
+    } catch (error) {
+      if (error.status === 401) display(null);
+      note(data ? $('feedback') : $('auth-feedback'),error.message,true);
+    } finally {
+      busy = false;
   }
 }
 
@@ -216,7 +244,7 @@ async function refresh() {
 $('account').querySelectorAll('button').forEach((control) => { control.disabled = false; });
 if (new URLSearchParams(location.search).get('login') === 'google-error') {
   note($('auth-feedback'),'Não foi possível entrar com Google. Tente novamente.',true);
-  history.replaceState(null,'','/');
+  history.replaceState(null,'',location.pathname);
 }
 api('config').then(({google}) => { $('google-login').hidden = !google; }).catch(() => {});
 refresh();

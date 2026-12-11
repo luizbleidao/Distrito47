@@ -11,10 +11,33 @@
 <body>
 <header><div class="top"><a class="brand" href="/"><span class="brand-mark">D<span>47</span></span> DISTRITO <b>47</b></a><div class="top-right"><button class="action" id="logout" hidden>Sair</button></div></div></header>
 <main>
-<section class="hero" aria-labelledby="title">
+<nav class="district-nav" aria-label="Áreas do distrito">
+<a href="/">Notícias</a><a href="/corres">Corres</a><a href="/perfil">Perfil</a><a href="/mercado">Mercado</a><a href="/gangues">Gangues</a><a href="/ranking">Ranking</a><a href="/apoio">Ponto de apoio</a><a href="/desafios">Desafios</a><a href="/atividade">Atividade</a>
+</nav>
+<section class="hero" aria-labelledby="title" id="home-hero">
 <span class="mono hero-label">PORTO CINZA • RPG MULTIPLAYER</span>
 <h1 id="title">Distrito 47</h1>
 <p>Escolha sua especialidade, faça seus corres e dispute o controle do cais com sua gangue.</p>
+</section>
+<h1 class="page-title" id="page-title" hidden></h1>
+<div class="home-layout" id="home-layout">
+<section class="news" id="news" aria-labelledby="news-title">
+<h2 class="section-title" id="news-title">Notícias do distrito</h2>
+<article class="panel news-card">
+<h3>Porto Cinza tem novos endereços</h3>
+<p>Agora cada área do Distrito 47 tem sua própria página. Use o menu para ir direto da rua ao mercado, acompanhar sua gangue ou conferir o ranking.</p>
+<a href="/corres">Ver os corres</a>
+</article>
+<article class="panel news-card">
+<h3>Quatro especialidades para escolher</h3>
+<p>Piloto de fuga, Fantasma, Braço de ferro ou Intermediário. Sua escolha muda os bônus de alguns corres.</p>
+<a href="/perfil">Conhecer os perfis</a>
+</article>
+<article class="panel news-card">
+<h3>Recompensa renovada todo dia</h3>
+<p>Conclua três corres com sucesso para resgatar R$ 90 e 10 pontos de influência. O desafio reinicia à meia-noite UTC.</p>
+<a href="/desafios">Ver o desafio diário</a>
+</article>
 </section>
 <section class="panel auth" id="auth">
 <h2 class="section-title">Entrada no distrito</h2><p class="muted">Crie seu personagem e suba no ranking de Porto Cinza.</p>
@@ -26,10 +49,9 @@
 <p><a href="/api/google" class="action" id="google-login" hidden>Entrar com Google</a></p>
 <p id="auth-feedback" class="feedback" role="status"></p>
 </section>
+</div>
 <div id="dashboard" class="dashboard" hidden>
-<nav class="district-nav" aria-label="Áreas do distrito">
-<a href="#corres">Corres</a><a href="#perfil">Perfil</a><a href="#mercado">Mercado</a><a href="#gangues">Gangues</a><a href="#ranking">Ranking</a>
-</nav>
+
 <p class="notice" id="climate"></p>
 <section class="stats" aria-label="Status do personagem">
 <div class="stat"><span class="mono muted">ENERGIA</span><strong id="energy"></strong><div class="bar"><i id="energy-bar"></i></div><span class="mono muted" id="recovery"></span></div>
@@ -38,21 +60,18 @@
 <div class="stat"><span class="mono muted">INFLUÊNCIA</span><strong id="score" class="gold"></strong><span class="mono muted" id="player"></span></div>
 </section>
 <p id="feedback" class="feedback" role="status"></p>
-<div class="layout">
-<div>
-<section id="perfil" class="panel profile-panel"><h2 class="section-title">Especialidade</h2><p class="mini muted" id="profile-details"></p><div id="profiles" class="profiles"></div></section>
-<section id="corres" class="mission-section"><h2 class="section-title">Corres do distrito</h2><p class="mini muted">Corres abaixo do seu nível rendem menos XP. A recompensa exibida já considera seu nível e seus bônus.</p><p id="restriction" class="gold" hidden></p><div id="missions" class="missions"></div></section>
-<section class="shop" id="mercado"><h2 class="section-title">Equipamentos e imóveis</h2><div id="shop"></div></section>
-</div>
-<aside>
-<section class="panel"><h2 class="section-title">Ponto de apoio</h2><p class="mini muted" id="rest-details"></p><div class="actions"><button class="action" data-action="meal">Refeição · R$ 45</button><button class="action" data-action="rest">Descansar</button></div></section>
-<section class="panel"><h2 class="section-title">Desafio diário</h2><p class="mini muted" id="daily-details"></p><button class="action" data-action="daily">Resgatar prêmio</button></section>
-<section class="panel" id="gangues"><h2 class="section-title">Gangues</h2><p class="mini muted" id="membership"></p>
+<div class="area-content">
+<section id="perfil" data-area="perfil" hidden class="panel profile-panel"><h2 class="section-title">Especialidade</h2><p class="mini muted" id="profile-details"></p><div id="profiles" class="profiles"></div></section>
+<section id="corres" data-area="corres" hidden class="mission-section"><h2 class="section-title">Corres do distrito</h2><p class="mini muted">Corres abaixo do seu nível rendem menos XP. A recompensa exibida já considera seu nível e seus bônus.</p><p id="restriction" class="gold" hidden></p><div id="missions" class="missions"></div></section>
+<section class="shop" id="mercado" data-area="mercado" hidden><h2 class="section-title">Equipamentos e imóveis</h2><div id="shop"></div></section>
+
+<section class="panel" data-area="apoio" hidden><h2 class="section-title">Ponto de apoio</h2><p class="mini muted" id="rest-details"></p><div class="actions"><button class="action" data-action="meal">Refeição · R$ 45</button><button class="action" data-action="rest">Descansar</button></div></section>
+<section class="panel" data-area="desafios" hidden><h2 class="section-title">Desafio diário</h2><p class="mini muted" id="daily-details"></p><button class="action" data-action="daily">Resgatar prêmio</button></section>
+<section class="panel" id="gangues" data-area="gangues" hidden><h2 class="section-title">Gangues</h2><p class="mini muted" id="membership"></p>
 <form class="gang-form" id="create-gang"><input class="field" name="name" aria-label="Nome da gangue" placeholder="Nome da gangue" required minlength="3" maxlength="24"><button class="action">Criar · R$ 120</button></form>
 <button class="action" data-action="leaveGang" hidden>Sair da gangue</button><ol id="gangs" class="ranking"></ol></section>
-<section class="panel" id="ranking"><h2 class="section-title">Ranking de jogadores</h2><ol id="board" class="ranking"></ol></section>
-<section class="panel"><h2 class="section-title">Últimos movimentos</h2><ul id="feed" class="feed"></ul></section>
-</aside>
+<section class="panel" id="ranking" data-area="ranking" hidden><h2 class="section-title">Ranking de jogadores</h2><ol id="board" class="ranking"></ol></section>
+<section class="panel" data-area="atividade" hidden><h2 class="section-title">Últimos movimentos</h2><ul id="feed" class="feed"></ul></section>
 </div>
 </div>
 </main>
